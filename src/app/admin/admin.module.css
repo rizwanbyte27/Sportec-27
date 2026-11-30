@@ -1,0 +1,96 @@
+.shell {}
+/* Admin console refresh: clean college athletics dashboard in navy, white and orange. */
+:global(.admin-console-shell){--admin-blue:#0b3b8c;--admin-blue-deep:#082b68;--admin-orange:#ea8225;--admin-ink:#0f172a;--admin-muted:#64748b;--admin-line:#d6dfeb;min-height:100vh;background:#f3f6fa;color:var(--admin-ink)}
+:global(.admin-console-shell) .topbar{height:68px;background:#fff;border-bottom:1px solid #dce4ee;box-shadow:0 3px 12px #0b24400a;backdrop-filter:none}
+:global(.admin-console-shell) .topbar-inner{max-width:1240px}
+:global(.admin-console-shell) .brand{color:var(--admin-blue-deep)}
+:global(.admin-console-shell) .brand-mark{background:#e8eef9;border:1px solid #d2def1;box-shadow:none}
+:global(.admin-console-shell) .brand-lime{color:var(--admin-orange)}
+:global(.admin-console-shell) .nav-links a{color:#52627a}
+:global(.admin-console-shell) .nav-links a:hover,:global(.admin-console-shell) .nav-links .nav-active{color:var(--admin-blue);background:#eaf0fa}
+:global(.admin-console-shell) .button.ghost{color:#34445c;background:#fff;border-color:#cbd6e5}
+:global(.admin-console-shell) .button.ghost:hover{color:var(--admin-blue);border-color:#9eb3d1;background:#f7f9fc}
+:global(.admin-console-shell) .main-content{max-width:1240px;padding-top:28px}
+:global(.admin-console-shell) .admin-hero{min-height:190px;padding:28px 32px;border:1px solid #cad7ea;border-radius:12px;background:linear-gradient(110deg,#0b3b8c,#082b68 72%,#0c397f);box-shadow:0 12px 28px #0b3b8c1c;color:#fff}
+:global(.admin-console-shell) .admin-hero:before{background:radial-gradient(ellipse at 83% 20%,#ffffff18,transparent 32%),repeating-linear-gradient(135deg,transparent 0 32px,#ffffff0b 33px,transparent 34px 68px)}
+:global(.admin-console-shell) .admin-hero:after{color:#ffffff0c}
+:global(.admin-console-shell) .hero-kicker{color:#d9e5f7}
+:global(.admin-console-shell) .hero-kicker-icon{color:#ffad61;background:#ffffff16}
+:global(.admin-console-shell) .admin-hero h1{font-family:"Sofia Sans Condensed",Impact,sans-serif;font-style:normal;font-size:clamp(38px,4vw,52px);letter-spacing:-.6px;text-transform:uppercase;color:#fff}
+:global(.admin-console-shell) .hero-support{color:#e0e9f6;font-size:14px}
+:global(.admin-console-shell) .hero-account,:global(.admin-console-shell) .hero-account.muted{color:#cfdbed}
+:global(.admin-console-shell) .dot-separator{color:#ffad61}
+:global(.admin-console-shell) .role-pill{color:#ffd7b3;border-color:#f3a15d66;background:#ffffff14}
+:global(.admin-console-shell) .heading-season{position:relative;z-index:1;border:1px solid #ffffff3d;border-radius:10px;background:#071f4c55;padding:14px 17px}
+:global(.admin-console-shell) .heading-season label{color:#dbe6f5}
+:global(.admin-console-shell) .heading-season input{width:170px;border-color:#ffffff55;background:#fff;color:var(--admin-ink);font-weight:700}
+:global(.admin-console-shell) .metric-grid{gap:14px;margin-bottom:22px}
+:global(.admin-console-shell) .metric-card{min-height:126px;border-color:var(--admin-line);border-radius:11px;background:#fff;box-shadow:0 4px 15px #0b24400a}
+:global(.admin-console-shell) .metric-card:after{border-color:#0b3b8c0c;box-shadow:0 0 0 15px #0b3b8c06,0 0 0 31px #0b3b8c04}
+:global(.admin-console-shell) .metric-icon{color:var(--admin-blue);border:1px solid #d8e2f0;background:#eff4fb}
+:global(.admin-console-shell) .metric-label{color:#66758b}
+:global(.admin-console-shell) .metric-card strong{color:var(--admin-blue);font-family:"Sofia Sans Condensed",sans-serif;font-size:32px}
+:global(.admin-console-shell) .metric-card small{color:var(--admin-muted)}
+:global(.admin-console-shell) .panel,:global(.admin-console-shell) .sport-panel,:global(.admin-console-shell) .selected-sport-panel{border:1px solid var(--admin-line);border-radius:12px;background:#fff;box-shadow:0 5px 18px #0b24400a}
+:global(.admin-console-shell) .sport-panel,:global(.admin-console-shell) .selected-sport-panel{padding:22px 24px}
+:global(.admin-console-shell) .eyebrow{color:#6a7a91}
+:global(.admin-console-shell) .section-head h2,:global(.admin-console-shell) .sport-title h2,:global(.admin-console-shell) .stats-toolbar h3,:global(.admin-console-shell) .manage-form h3,:global(.admin-console-shell) .list-heading h3{font-family:"Sofia Sans Condensed",sans-serif;font-style:normal;color:var(--admin-blue-deep);letter-spacing:0;text-transform:none}
+:global(.admin-console-shell) .section-head h2{font-size:27px}
+:global(.admin-console-shell) .sport-list{gap:10px;margin-top:17px}
+:global(.admin-console-shell) .sport-chip{border-color:#d9e1ec;border-radius:9px;background:#f8fafc;color:#34445c;box-shadow:none}
+:global(.admin-console-shell) .sport-chip:hover{border-color:#8ba5cc;background:#f1f5fb;box-shadow:0 4px 12px #0b244010}
+:global(.admin-console-shell) .sport-chip.selected{border-color:var(--admin-orange);background:#fff8f1;box-shadow:0 0 0 2px #ea82251c}
+:global(.admin-console-shell) .sport-emoji{border-color:#d9e4f3;background:#edf3fb}
+:global(.admin-console-shell) .sport-chip-name{color:#25364f}
+:global(.admin-console-shell) .visibility.published{color:#17613a;background:#e2f4e9}
+:global(.admin-console-shell) .visibility.private{color:#65758b;background:#e9eef5}
+:global(.admin-console-shell) .sport-add-area{border-color:#e4eaf2}
+:global(.admin-console-shell) .sport-add-area summary{color:var(--admin-blue);font-weight:800}
+:global(.admin-console-shell) .sport-add-area summary:hover,:global(.admin-console-shell) .sport-add-area details[open] summary{border-color:#d8e2f0;background:#f3f6fa;color:var(--admin-blue-deep)}
+:global(.admin-console-shell) .sport-add-area details[open] .sport-form{border-color:#d6dfeb;background:#f8fafc}
+:global(.admin-console-shell) .sport-form>label:first-child{color:#43536a}
+:global(.admin-console-shell) .sport-form select,:global(.admin-console-shell) .form-stack input,:global(.admin-console-shell) .form-stack select,:global(.admin-console-shell) .player-form input,:global(.admin-console-shell) .player-form select,:global(.admin-console-shell) .inline-edit-form input,:global(.admin-console-shell) .inline-edit-form select,:global(.admin-console-shell) .player-edit-form input,:global(.admin-console-shell) .player-edit-form select,:global(.admin-console-shell) .sport-edit-form input,:global(.admin-console-shell) .sport-edit-form select{border-color:#cbd6e5;background-color:#fff;color:var(--admin-ink)}
+:global(.admin-console-shell) select{color-scheme:light}
+:global(.admin-console-shell) select option{background:#fff!important;color:#0f172a!important}
+:global(.admin-console-shell) .sport-add-area .sport-form select:hover:not(:disabled),:global(.admin-console-shell) .sport-add-area .sport-form select:focus{border-color:#8ba5cc!important;background-color:#fff!important;color:#0f172a!important;box-shadow:0 0 0 3px #0b3b8c18!important;}
+:global(.admin-console-shell) .sport-icon-preview{border-color:#d6dfeb;background:#fff;color:var(--admin-blue)}
+:global(.admin-console-shell) .publish-check{color:#52627a}
+:global(.admin-console-shell) .button.primary{border-color:var(--admin-blue);background:var(--admin-blue);color:#fff;box-shadow:none}
+:global(.admin-console-shell) .button.primary:hover{border-color:var(--admin-blue-deep);background:var(--admin-blue-deep)}
+:global(.admin-console-shell) .button.outline-lime{border-color:var(--admin-orange);background:#fff8f1;color:#a6510d}
+:global(.admin-console-shell) .selected-sport-panel{padding-top:23px}
+:global(.admin-console-shell) .sport-title{border-bottom:1px solid #e5ebf3}
+:global(.admin-console-shell) .sport-title-icon{border-color:#d8e2f0;background:#eef3fa;color:var(--admin-blue)}
+:global(.admin-console-shell) .sport-title h2{font-family:"Sofia Sans Condensed",sans-serif;font-size:29px;font-weight:800;font-style:normal;text-transform:uppercase;color:var(--admin-blue-deep)}
+:global(.admin-console-shell) .tab-row{gap:8px;border-color:#e2e8f0}
+:global(.admin-console-shell) .tab{margin:9px 0;padding:9px 13px;border:1px solid transparent;border-radius:7px;color:#64748b}
+:global(.admin-console-shell) .tab.active{border-color:#d4deec;background:#edf3fb;color:var(--admin-blue);box-shadow:inset 0 -2px var(--admin-orange)}
+:global(.admin-console-shell) .tab span{background:#e8edf5;color:#53647d}
+:global(.admin-console-shell) .tab.active span{background:#ffead8;color:#a6510d}
+:global(.admin-console-shell) .manage-form,:global(.admin-console-shell) .player-add,:global(.admin-console-shell) .panel-inset{border-color:#dce4ee;background:#f8fafc}
+:global(.admin-console-shell) .manage-form h3,:global(.admin-console-shell) .player-add h3,:global(.admin-console-shell) .stats-toolbar h3{font-size:24px;font-weight:800}
+:global(.admin-console-shell) .player-add h3{margin:8px 0 16px;font-family:"Alatsi",sans-serif;font-size:22px;font-style:normal;font-weight:700;line-height:1.25;letter-spacing:0;text-transform:none;color:#0b2f69}
+:global(.admin-console-shell) .muted,:global(.admin-console-shell) .sort-hint{color:var(--admin-muted)}
+:global(.admin-console-shell) .count-badge{border-color:#dce4ee;background:#edf2f8;color:#52627a}
+:global(.admin-console-shell) .list-row{border-color:#e2e8f0;background:#fff}
+:global(.admin-console-shell) .list-row:hover{border-color:#aabbd3;background:#fbfcfe}
+:global(.admin-console-shell) .team-avatar,:global(.admin-console-shell) .player-monogram{border-color:#d7e1ef;background:#edf3fb;color:var(--admin-blue)}
+:global(.admin-console-shell) .row-main strong{color:#15243b}
+:global(.admin-console-shell) .row-main small,:global(.admin-console-shell) .row-meta{color:#6b7a90}
+:global(.admin-console-shell) .table-wrap{border-color:#dce4ee;background:#fff}
+:global(.admin-console-shell) table th{border-color:#e1e7ef;background:#edf2f8;color:#53647b}
+:global(.admin-console-shell) table td{border-color:#e7ecf3;color:#34445c}
+:global(.admin-console-shell) table tbody tr:hover{background:#f8fafc}
+:global(.admin-console-shell) .delete-button{border-color:#efc9c5;background:#fff5f4;color:#a73d34}
+:global(.admin-console-shell) .delete-button:hover{border-color:#d98b82;background:#fee9e7}
+:global(.admin-console-shell) .detail-card{border-color:#e0e7f0;background:#f8fafc}
+:global(.admin-console-shell) .detail-card strong{color:#20334f}
+:global(.admin-console-shell) .detail-card small{color:#6c7a8f}
+:global(.admin-console-shell) .detail-symbol{color:var(--admin-blue)}
+:global(.admin-console-shell) .inline-empty{border-color:#d7e0eb;background:#fafbfd;color:#738197}
+:global(.admin-console-shell) .page-alert.alert.success{border-color:#9cd3ad;background:#edf8f0;color:#205d34}
+:global(.admin-console-shell) .page-alert.alert.error{border-color:#e6b2ad;background:#fff1f0;color:#8f3028}
+:global(.admin-console-shell) .footer{border-color:#dce4ee;color:#718096}
+:global(.admin-console-shell) .footer>span:first-child{color:var(--admin-blue);font-weight:900}
+:global(.admin-console-shell) .footer .brand-lime{color:var(--admin-orange)}
+@media(max-width:700px){:global(.admin-console-shell) .admin-hero{background:linear-gradient(135deg,#0b3b8c,#082b68 75%)}:global(.admin-console-shell) .heading-season{grid-template-columns:1fr 130px}:global(.admin-console-shell) .heading-season input{width:100%}}
