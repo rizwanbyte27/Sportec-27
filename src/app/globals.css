@@ -92,3 +92,169 @@ body{background-image:radial-gradient(ellipse at 50% -18%,rgba(42,151,105,.23),t
 .sport-list{gap:11px;margin-top:20px}.sport-chip{min-height:56px;gap:11px;padding:9px 14px;border-radius:13px;background:linear-gradient(145deg,#10291e,#0d2118);box-shadow:inset 0 1px rgba(255,255,255,.025)}.sport-chip:hover{transform:translateY(-2px);border-color:#55bd86;box-shadow:0 8px 20px rgba(0,0,0,.2)}.sport-chip.selected{border-color:#57d396;background:linear-gradient(145deg,#153b29,#10291e);box-shadow:0 0 0 2px rgba(76,224,160,.12),0 8px 22px rgba(0,0,0,.17)}.sport-emoji{display:grid;place-items:center;width:32px;height:32px;border:1px solid rgba(91,207,147,.18);border-radius:10px;background:rgba(76,224,160,.085);font-size:19px;line-height:1}.sport-chip-name{font-size:12px;letter-spacing:.1px}.sport-add-area{margin-top:20px;padding-top:17px}.sport-add-area summary{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border:1px solid transparent;border-radius:9px;transition:color .16s,background .16s,border-color .16s}.sport-add-area summary:hover,.sport-add-area details[open] summary{border-color:#28533c;background:rgba(76,224,160,.07);color:#75edb1}.sport-add-area details[open] .sport-form{padding:16px;margin-top:12px;border:1px solid #244b37;border-radius:14px;background:linear-gradient(145deg,rgba(16,43,29,.75),rgba(9,27,18,.9))}.sport-form>label:first-child{display:grid;gap:8px;color:#b8cfbf;font-size:10px;font-weight:800;letter-spacing:.45px}.sport-form select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#9db8a8 50%),linear-gradient(135deg,#9db8a8 50%,transparent 50%);background-position:calc(100% - 17px) 21px,calc(100% - 12px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}.sport-icon-preview{box-shadow:inset 0 1px rgba(255,255,255,.025)}.page-alert{display:flex;align-items:center;justify-content:space-between;gap:14px;border-width:1px;border-style:solid}.page-alert.alert.success{border-color:#347a58;background:rgba(12,43,29,.96);color:#c9ffe0}.page-alert.alert.error{border-color:#8d414a;background:rgba(49,22,27,.97);color:#ffd6d8}
 @media(max-width:560px){.sport-chip{min-height:48px;padding:7px 9px;gap:7px}.sport-emoji{width:28px;height:28px;font-size:17px}.sport-add-area details[open] .sport-form{padding:12px}}
 
+
+
+/* Admin console and authentication theme: navy, white and orange. */
+/* Admin console refresh: clean college athletics dashboard in navy, white and orange. */
+.admin-console-shell{--admin-blue:#0b3b8c;--admin-blue-deep:#082b68;--admin-orange:#ea8225;--admin-ink:#0f172a;--admin-muted:#64748b;--admin-line:#d6dfeb;min-height:100vh;background:#f3f6fa;color:var(--admin-ink)}
+.admin-console-shell .topbar{height:68px;background:#fff;border-bottom:1px solid #dce4ee;box-shadow:0 3px 12px #0b24400a;backdrop-filter:none}
+.admin-console-shell .topbar-inner{max-width:1240px}
+.admin-console-shell .brand{color:var(--admin-blue-deep)}
+.admin-console-shell .brand-mark{background:#e8eef9;border:1px solid #d2def1;box-shadow:none}
+.admin-console-shell .brand-lime{color:var(--admin-orange)}
+.admin-console-shell .nav-links a{color:#52627a}
+.admin-console-shell .nav-links a:hover,.admin-console-shell .nav-links .nav-active{color:var(--admin-blue);background:#eaf0fa}
+.admin-console-shell .button.ghost{color:#34445c;background:#fff;border-color:#cbd6e5}
+.admin-console-shell .button.ghost:hover{color:var(--admin-blue);border-color:#9eb3d1;background:#f7f9fc}
+.admin-console-shell .main-content{max-width:1240px;padding-top:28px}
+.admin-console-shell .admin-hero{min-height:190px;padding:28px 32px;border:1px solid #cad7ea;border-radius:12px;background:linear-gradient(110deg,#0b3b8c,#082b68 72%,#0c397f);box-shadow:0 12px 28px #0b3b8c1c;color:#fff}
+.admin-console-shell .admin-hero:before{background:radial-gradient(ellipse at 83% 20%,#ffffff18,transparent 32%),repeating-linear-gradient(135deg,transparent 0 32px,#ffffff0b 33px,transparent 34px 68px)}
+.admin-console-shell .admin-hero:after{color:#ffffff0c}
+.admin-console-shell .hero-kicker{color:#d9e5f7}
+.admin-console-shell .hero-kicker-icon{color:#ffad61;background:#ffffff16}
+.admin-console-shell .admin-hero h1{font-family:"Sofia Sans Condensed",Impact,sans-serif;font-style:normal;font-size:clamp(38px,4vw,52px);letter-spacing:-.6px;text-transform:uppercase;color:#fff}
+.admin-console-shell .hero-support{color:#e0e9f6;font-size:14px}
+.admin-console-shell .hero-account,.admin-console-shell .hero-account.muted{color:#cfdbed}
+.admin-console-shell .dot-separator{color:#ffad61}
+.admin-console-shell .role-pill{color:#ffd7b3;border-color:#f3a15d66;background:#ffffff14}
+.admin-console-shell .heading-season{position:relative;z-index:1;border:1px solid #ffffff3d;border-radius:10px;background:#071f4c55;padding:14px 17px}
+.admin-console-shell .heading-season label{color:#dbe6f5}
+.admin-console-shell .heading-season input{width:170px;border-color:#ffffff55;background:#fff;color:var(--admin-ink);font-weight:700}
+.admin-console-shell .metric-grid{gap:14px;margin-bottom:22px}
+.admin-console-shell .metric-card{min-height:126px;border-color:var(--admin-line);border-radius:11px;background:#fff;box-shadow:0 4px 15px #0b24400a}
+.admin-console-shell .metric-card:after{border-color:#0b3b8c0c;box-shadow:0 0 0 15px #0b3b8c06,0 0 0 31px #0b3b8c04}
+.admin-console-shell .metric-icon{color:var(--admin-blue);border:1px solid #d8e2f0;background:#eff4fb}
+.admin-console-shell .metric-label{color:#66758b}
+.admin-console-shell .metric-card strong{color:var(--admin-blue);font-family:"Sofia Sans Condensed",sans-serif;font-size:32px}
+.admin-console-shell .metric-card small{color:var(--admin-muted)}
+.admin-console-shell .panel,.admin-console-shell .sport-panel,.admin-console-shell .selected-sport-panel{border:1px solid var(--admin-line);border-radius:12px;background:#fff;box-shadow:0 5px 18px #0b24400a}
+.admin-console-shell .sport-panel,.admin-console-shell .selected-sport-panel{padding:22px 24px}
+.admin-console-shell .eyebrow{color:#6a7a91}
+.admin-console-shell .section-head h2,.admin-console-shell .sport-title h2,.admin-console-shell .stats-toolbar h3,.admin-console-shell .manage-form h3,.admin-console-shell .list-heading h3{font-family:"Sofia Sans Condensed",sans-serif;font-style:normal;color:var(--admin-blue-deep);letter-spacing:0;text-transform:none}
+.admin-console-shell .section-head h2{font-size:27px}
+.admin-console-shell .sport-list{gap:10px;margin-top:17px}
+.admin-console-shell .sport-chip{border-color:#d9e1ec;border-radius:9px;background:#f8fafc;color:#34445c;box-shadow:none}
+.admin-console-shell .sport-chip:hover{border-color:#8ba5cc;background:#f1f5fb;box-shadow:0 4px 12px #0b244010}
+.admin-console-shell .sport-chip.selected{border-color:var(--admin-orange);background:#fff8f1;box-shadow:0 0 0 2px #ea82251c}
+.admin-console-shell .sport-emoji{border-color:#d9e4f3;background:#edf3fb}
+.admin-console-shell .sport-chip-name{color:#25364f}
+.admin-console-shell .visibility.published{color:#17613a;background:#e2f4e9}
+.admin-console-shell .visibility.private{color:#65758b;background:#e9eef5}
+.admin-console-shell .sport-add-area{border-color:#e4eaf2}
+.admin-console-shell .sport-add-area summary{color:var(--admin-blue);font-weight:800}
+.admin-console-shell .sport-add-area summary:hover,.admin-console-shell .sport-add-area details[open] summary{border-color:#d8e2f0;background:#f3f6fa;color:var(--admin-blue-deep)}
+.admin-console-shell .sport-add-area details[open] .sport-form{border-color:#d6dfeb;background:#f8fafc}
+.admin-console-shell .sport-form>label:first-child{color:#43536a}
+.admin-console-shell .sport-form select,.admin-console-shell .form-stack input,.admin-console-shell .form-stack select,.admin-console-shell .player-form input,.admin-console-shell .player-form select,.admin-console-shell .inline-edit-form input,.admin-console-shell .inline-edit-form select,.admin-console-shell .player-edit-form input,.admin-console-shell .player-edit-form select,.admin-console-shell .sport-edit-form input,.admin-console-shell .sport-edit-form select{border-color:#cbd6e5;background-color:#fff;color:var(--admin-ink)}
+.admin-console-shell select{color-scheme:light}
+.admin-console-shell select option{background:#fff!important;color:#0f172a!important}
+.admin-console-shell .sport-add-area .sport-form select:hover:not(:disabled),.admin-console-shell .sport-add-area .sport-form select:focus{border-color:#8ba5cc!important;background-color:#fff!important;color:#0f172a!important;box-shadow:0 0 0 3px #0b3b8c18!important;}
+.admin-console-shell .sport-icon-preview{border-color:#d6dfeb;background:#fff;color:var(--admin-blue)}
+.admin-console-shell .publish-check{color:#52627a}
+.admin-console-shell .button.primary{border-color:var(--admin-blue);background:var(--admin-blue);color:#fff;box-shadow:none}
+.admin-console-shell .button.primary:hover{border-color:var(--admin-blue-deep);background:var(--admin-blue-deep)}
+.admin-console-shell .button.outline-lime{border-color:var(--admin-orange);background:#fff8f1;color:#a6510d}
+.admin-console-shell .selected-sport-panel{padding-top:23px}
+.admin-console-shell .sport-title{border-bottom:1px solid #e5ebf3}
+.admin-console-shell .sport-title-icon{border-color:#d8e2f0;background:#eef3fa;color:var(--admin-blue)}
+.admin-console-shell .sport-title h2{font-family:"Sofia Sans Condensed",sans-serif;font-size:29px;font-weight:800;font-style:normal;text-transform:uppercase;color:var(--admin-blue-deep)}
+.admin-console-shell .tab-row{gap:8px;border-color:#e2e8f0}
+.admin-console-shell .tab{margin:9px 0;padding:9px 13px;border:1px solid transparent;border-radius:7px;color:#64748b}
+.admin-console-shell .tab.active{border-color:#d4deec;background:#edf3fb;color:var(--admin-blue);box-shadow:inset 0 -2px var(--admin-orange)}
+.admin-console-shell .tab span{background:#e8edf5;color:#53647d}
+.admin-console-shell .tab.active span{background:#ffead8;color:#a6510d}
+.admin-console-shell .manage-form,.admin-console-shell .player-add,.admin-console-shell .panel-inset{border-color:#dce4ee;background:#f8fafc}
+.admin-console-shell .manage-form h3,.admin-console-shell .player-add h3,.admin-console-shell .stats-toolbar h3{font-size:24px;font-weight:800}
+.admin-console-shell .player-add h3{margin:8px 0 16px;font-family:"Alatsi",sans-serif;font-size:22px;font-style:normal;font-weight:700;line-height:1.25;letter-spacing:0;text-transform:none;color:#0b2f69}
+.admin-console-shell .muted,.admin-console-shell .sort-hint{color:var(--admin-muted)}
+.admin-console-shell .count-badge{border-color:#dce4ee;background:#edf2f8;color:#52627a}
+.admin-console-shell .list-row{border-color:#e2e8f0;background:#fff}
+.admin-console-shell .list-row:hover{border-color:#aabbd3;background:#fbfcfe}
+.admin-console-shell .team-avatar,.admin-console-shell .player-monogram{border-color:#d7e1ef;background:#edf3fb;color:var(--admin-blue)}
+.admin-console-shell .row-main strong{color:#15243b}
+.admin-console-shell .row-main small,.admin-console-shell .row-meta{color:#6b7a90}
+.admin-console-shell .table-wrap{border-color:#dce4ee;background:#fff}
+.admin-console-shell table th{border-color:#e1e7ef;background:#edf2f8;color:#53647b}
+.admin-console-shell table td{border-color:#e7ecf3;color:#34445c}
+.admin-console-shell table tbody tr:hover{background:#f8fafc}
+.admin-console-shell .delete-button{border-color:#efc9c5;background:#fff5f4;color:#a73d34}
+.admin-console-shell .delete-button:hover{border-color:#d98b82;background:#fee9e7}
+.admin-console-shell .detail-card{border-color:#e0e7f0;background:#f8fafc}
+.admin-console-shell .detail-card strong{color:#20334f}
+.admin-console-shell .detail-card small{color:#6c7a8f}
+.admin-console-shell .detail-symbol{color:var(--admin-blue)}
+.admin-console-shell .inline-empty{border-color:#d7e0eb;background:#fafbfd;color:#738197}
+.admin-console-shell .page-alert.alert.success{border-color:#9cd3ad;background:#edf8f0;color:#205d34}
+.admin-console-shell .page-alert.alert.error{border-color:#e6b2ad;background:#fff1f0;color:#8f3028}
+.admin-console-shell .footer{border-color:#dce4ee;color:#718096}
+.admin-console-shell .footer>span:first-child{color:var(--admin-blue);font-weight:900}
+.admin-console-shell .footer .brand-lime{color:var(--admin-orange)}
+@media(max-width:700px){.admin-console-shell .admin-hero{background:linear-gradient(135deg,#0b3b8c,#082b68 75%)}.admin-console-shell .heading-season{grid-template-columns:1fr 130px}.admin-console-shell .heading-season input{width:100%}}
+
+/* Auth pages use the same clean navy, white and orange palette as the public dashboards. */
+.auth-screen{background:radial-gradient(ellipse at 50% 0%,#dce7f6 0%,transparent 58%),linear-gradient(180deg,#f7f9fc,#eef2f7);color:#0f172a}
+.auth-screen .auth-card{border:1px solid #d7e0ec;border-radius:16px;background:#fff;box-shadow:0 24px 70px #12315d14}
+.auth-screen .auth-brand{color:#082b68}
+.auth-screen .brand-mark{border:1px solid #d6e1f1;background:#edf3fb;box-shadow:none}
+.auth-screen .brand-lime{color:#ea8225}
+.auth-screen .eyebrow{color:#64748b}
+.auth-screen h1{color:#102d58}
+.auth-screen .muted{color:#64748b}
+.auth-screen label{color:#334155}
+.auth-screen input{border:1px solid #cbd6e5!important;border-radius:8px;background:#f8fafc!important;color:#0f172a!important;box-shadow:inset 0 1px 2px #0b244008}
+.auth-screen input:focus{border-color:#3769ad!important;outline:3px solid #0b3b8c1c}
+.auth-screen input::placeholder{color:#8794a6}
+.auth-screen .button.primary{border-color:#0b3b8c;background:#0b3b8c;color:#fff;box-shadow:0 7px 18px #0b3b8c20}
+.auth-screen .button.primary:hover:not(:disabled){border-color:#082b68;background:#082b68}
+.auth-screen .text-button{color:#c76614}
+.auth-screen .auth-foot{border-color:#e2e8f0;color:#718096}
+.auth-screen .alert.error{border-color:#e6b2ad;background:#fff1f0;color:#8f3028}
+.auth-screen .alert.success{border-color:#9cd3ad;background:#edf8f0;color:#205d34}
+
+/* Mr. and Ms. Sportec cross-sport honors */
+.honors-page>.public-page-intro{align-items:center}
+.honors-rules{display:flex;align-items:center;gap:13px;margin:-5px 0 22px;padding:15px 17px;border:1px solid #d7dfeb;border-left:3px solid #ea8225;border-radius:9px;background:#fff}
+.honors-rules-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:9px;background:#fff1e3;color:#c76614;font-size:18px}
+.honors-rules strong{color:#0b3b8c;font-size:13px}
+.honors-rules p{margin:4px 0 0;color:#5f6d81;font-size:11px;line-height:1.5}
+.honors-rules-season{margin-left:auto;color:#7b8798;font:700 8px "Source Code Pro",monospace;letter-spacing:.5px;white-space:nowrap}
+.honors-winner-grid,.honors-division-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-bottom:24px}
+.honors-winner-card{position:relative;overflow:hidden;min-height:220px;padding:22px;border:1px solid #bfcde0;border-radius:12px;background:linear-gradient(125deg,#0b3b8c,#082b68 78%);color:#fff;box-shadow:0 9px 24px #0b3b8c16}
+.honors-winner-card:after{content:"";position:absolute;right:-54px;top:-83px;width:205px;height:205px;border:1px solid #ffffff22;border-radius:50%;box-shadow:0 0 0 25px #ffffff08,0 0 0 50px #ffffff05;pointer-events:none}
+.honors-winner-icon{position:absolute;right:20px;top:19px;display:grid;place-items:center;width:39px;height:39px;border:1px solid #ffffff32;border-radius:10px;background:#ffffff13;font-size:20px}
+.honors-winner-card .public-kicker{color:#ffbd7f;font-size:8px}
+.honors-winner-card h2{margin:5px 0 13px;color:#fff;font:800 28px "Sofia Sans Condensed",sans-serif;text-transform:uppercase}
+.honors-winner-name{display:block;max-width:75%;min-height:28px;color:#fff;font-size:19px}
+.honors-winner-score{display:flex;align-items:baseline;gap:9px;margin-top:16px}
+.honors-winner-score strong{color:#ffad61;font:800 32px "Sofia Sans Condensed",sans-serif}
+.honors-winner-score span{color:#d3dfef;font:700 8px "Source Code Pro",monospace;letter-spacing:.55px}
+.honors-winner-summary{margin:2px 0 0;color:#d3dfef;font-size:10px}
+.honors-division-grid{align-items:start}
+.honors-standings-panel{min-width:0;padding:17px;border:1px solid #d7dfeb;border-radius:11px;background:#fff;box-shadow:0 4px 15px #0b24400a}
+.honors-standings-panel .profile-history-heading h2{font-size:22px}
+.honors-table{min-width:600px}
+.honors-sports{display:flex;flex-wrap:wrap;gap:5px}
+.honors-sport-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 6px;border:1px solid #dce4ee;border-radius:99px;background:#f8fafc;color:#44546a;font-size:9px}
+.honors-podium-count{display:inline-block;margin-right:6px;color:#53627a;font:700 9px "Source Code Pro",monospace}
+.honors-point-label{color:#7a879a;font:700 8px "Source Code Pro",monospace}
+.honors-admin-panel{margin:22px 0;padding:16px;border:1px solid #dce4ee;border-radius:10px;background:#f8fafc}
+.result-admin-panel{margin:0 0 25px;padding:16px;border:1px solid #dce4ee;border-radius:10px;background:#f8fafc}
+.result-admin-panel .stats-toolbar{margin:0 0 7px}
+.result-admin-panel .stats-toolbar h3{margin:4px 0 0;color:#082b68;font:800 22px "Sofia Sans Condensed",sans-serif}
+.result-admin-help{margin:0 0 13px;color:#64748b;font-size:11px;line-height:1.5}
+.result-admin-table{min-width:700px}
+.result-admin-table td:first-child strong,.result-admin-table td:first-child small{display:block}
+.performance-admin-panel{margin:0 0 25px;padding:16px;border:1px solid #dce4ee;border-radius:10px;background:#f8fafc}.performance-admin-panel .stats-toolbar{margin:0 0 12px}.performance-admin-panel .stats-toolbar h3{margin:4px 0 0;color:#082b68;font:800 22px "Sofia Sans Condensed",sans-serif}.performance-rules{margin:0 0 14px;padding:12px 14px;border:1px solid #d8e3f1;border-radius:8px;background:#fff;color:#26364b}.performance-rules>strong{color:#0b3b8c}.performance-rules ul{display:grid;gap:5px;margin:8px 0 0;padding-left:18px;color:#56657a;font-size:12px;line-height:1.5}.performance-message{margin:8px 0;color:#0b3b8c;font-size:12px}.performance-player-list{display:grid;gap:10px}.performance-player-card{display:grid;grid-template-columns:minmax(150px,1fr) auto;align-items:center;gap:10px;padding:12px;border:1px solid #dce4ee;border-radius:8px;background:#fff}.performance-player-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}.performance-player-heading strong,.performance-player-heading small{display:block}.performance-player-heading strong{color:#102c53}.performance-player-heading small{margin-top:3px;color:#718096;font-size:11px}.performance-player-heading>span{padding:5px 8px;border-radius:99px;background:#e9f2ff;color:#0b3b8c;font:700 10px "Source Code Pro",monospace;white-space:nowrap}.performance-fields{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}.performance-player-card label{display:grid;gap:4px;color:#65748a;font-size:10px;font-weight:700}.performance-player-card input{width:100%;min-height:34px;padding:5px 8px;border:1px solid #cad5e4;border-radius:6px;background:#fff;color:#12213b}.performance-games-field{max-width:130px}.performance-player-card>.button{justify-self:start}
+.awards-race-section,.performance-stats-section{margin-top:34px}.awards-race-section .public-page-intro,.performance-stats-section .public-page-intro{margin-bottom:14px}.awards-race-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.award-race-card{overflow:hidden;border:1px solid #d8e2ee;border-radius:11px;background:#fff;box-shadow:0 3px 12px #102c5309}.award-race-card>header{display:flex;align-items:center;gap:9px;padding:13px 15px;border-bottom:1px solid #e5ebf3}.award-race-card>header>span{color:#1aa87e;font-size:18px}.award-race-card h2{margin:0;color:#102c53;font:800 20px "Sofia Sans Condensed",sans-serif;text-transform:uppercase}.award-race-card ol{display:grid;gap:5px;margin:0;padding:9px}.award-race-card li{min-height:48px;display:flex;align-items:center;gap:9px;padding:8px;border-radius:7px;background:#f6f8fb}.award-race-rank{width:20px;color:#718096;font:700 12px "Source Code Pro",monospace;text-align:center}.award-race-player{min-width:0;flex:1}.award-race-player strong,.award-race-player small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.award-race-player strong{color:#17283e;font-size:12px}.award-race-player small{margin-top:3px;color:#718096;font-size:9px}.award-race-value{color:#139b76;font:800 21px "Sofia Sans Condensed",sans-serif;text-align:right;white-space:nowrap}.award-race-value small{display:block;color:#758398;font:700 8px "Source Code Pro",monospace}.award-race-formula{min-height:42px;margin:0;padding:10px 14px;border-top:1px solid #e5ebf3;color:#66748a;font-size:10px;line-height:1.45}.award-race-empty{padding:8px 13px;color:#718096;font-size:11px}.performance-stats-table{min-width:860px}
+.gender-caption{margin-top:3px;color:#7c899c;font-size:9px}
+.sportec-result-form{display:flex;align-items:center;gap:8px;min-width:280px}
+.sportec-result-form select{min-width:125px;padding:7px 9px;border:1px solid #cbd6e5;border-radius:7px;background:#fff;color:#0f172a;font-size:10px}
+.rank-select-label{display:inline-flex;align-items:center;gap:5px;color:#65748a;font-size:9px;white-space:nowrap}
+.played-toggle{display:inline-flex!important;align-items:center!important;gap:6px!important;color:#43536a!important;font-size:10px!important;white-space:nowrap}
+.played-toggle input{width:15px!important;height:15px!important;margin:0;accent-color:#0b3b8c}
+.sportec-result-form .button{padding:7px 10px;font-size:10px}
+.admin-console-shell .player-form{grid-template-columns:1fr 1.2fr .7fr .95fr .65fr 1fr auto}
+.admin-console-shell .player-edit-form{grid-template-columns:1.2fr 1fr .7fr .65fr .9fr auto}
+@media(max-width:900px){.honors-division-grid{grid-template-columns:1fr}.honors-table{min-width:600px}.admin-console-shell .player-form,.admin-console-shell .player-edit-form{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-console-shell .player-form>.button,.admin-console-shell .player-edit-form .edit-actions{grid-column:1/-1;grid-row:auto;justify-content:flex-end}}
+@media(max-width:620px){.honors-page>.public-page-intro{align-items:flex-start}.honors-rules{align-items:flex-start;padding:12px}.honors-rules-season{display:none}.honors-winner-grid{grid-template-columns:1fr;gap:10px}.honors-winner-card{min-height:195px;padding:17px}.honors-standings-panel{padding:12px}.admin-console-shell .player-form,.admin-console-shell .player-edit-form{grid-template-columns:1fr 1fr}.admin-console-shell .player-form label:first-child,.admin-console-shell .player-form label:nth-child(2),.admin-console-shell .player-form>.button,.admin-console-shell .player-edit-form .edit-actions{grid-column:1/-1}.sportec-result-form{gap:6px}.result-admin-panel{padding:11px}.performance-admin-panel{padding:11px}.performance-player-card{grid-template-columns:1fr auto}.performance-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.awards-race-grid{grid-template-columns:1fr}.award-race-card>header{padding:11px 13px}}
+

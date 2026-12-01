@@ -2,12 +2,14 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { createClient } from "@/app/lib/supabase/client";
-import styles from "./admin.module.css";
+import { calculatePerformancePoints, performanceConfig, type SportMetric } from "@/app/sport-performance";
 
 type Sport = { id: string; name: string; slug: string; icon: string; is_public: boolean };
 type Team = { id: string; sport_id: string; name: string; short_name: string | null; is_active: boolean };
-type Player = { id: string; team_id: string; full_name: string; jersey_number: string | null; position: string | null; is_active: boolean };
-type PlayerRow = Player & { team?: Team };
+type AthleteProfile = { id: string; full_name: string; gender: "male" | "female"; academic_year: 1 | 2 | 3 | 4 };
+type Player = { id: string; team_id: string; athlete_profile_id: string | null; full_name: string; jersey_number: string | null; position: string | null; is_active: boolean };
+type PlayerRow = Player & { team?: Team; athlete?: AthleteProfile };
+type SportecResult = { id: string; athlete_profile_id: string; sport_id: string; season_label: string; participated: boolean; rank: number | null };
 
 const supabase = createClient();
 const DEFAULT_SEASON = "2026-27";
@@ -46,6 +48,8 @@ export default function Home() {
   const [sports, setSports] = useState<Sport[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [players, setPlayers] = useState<PlayerRow[]>([]);
+  const [athletes, setAthletes] = useState<AthleteProfile[]>([]);
+  const [sportecResults, setSportecResults] = useState<SportecResult[]>([]);
   const [selectedSport, setSelectedSport] = useState("");
   const [season, setSeason] = useState(DEFAULT_SEASON);
   const [authMode, setAuthMode] = useState<"signin" | "forgot" | "update">("signin");
@@ -53,6 +57,7 @@ export default function Home() {
   const [editingSport, setEditingSport] = useState(false);
   const [editingTeamId, setEditingTeamId] = useState("");
   const [editingPlayerId, setEditingPlayerId] = useState("");
+  const [playerFormKey, setPlayerFormKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -87,9 +92,13 @@ export default function Home() {
       }
     }
     setSports(sportRows);
+    const athleteResult = await supabase.from("athlete_profiles").select("id,full_name,gender,academic_year").order("full_name");
+    if (athleteResult.error) { setError(`Could not load athlete identities: ${athleteResult.error.message}`); setLoading(false); return; }
+    const athleteRows = (athleteResult.data ?? []) as AthleteProfile[];
+    setAthletes(athleteRows);
     const activeSport = sportRows.find((sport) => sport.id === selectedSport)?.id ?? sportRows[0]?.id ?? "";
     setSelectedSport(activeSport);
-    if (!activeSport) { setTeams([]); setPlayers([]); setLoading(false); return; }
+    if (!activeSport) { setTeams([]); setPlayers([]); setSportecResults([]); setLoading(false); return; }
 
     const teamResult = await supabase.from("teams").select("id,sport_id,name,short_name,is_active")
       .eq("sport_id", activeSport).order("name");
@@ -97,15 +106,21 @@ export default function Home() {
     const teamRows = (teamResult.data ?? []) as Team[];
     setTeams(teamRows);
     const teamIds = teamRows.map((team) => team.id);
+    const resultQuery = await supabase.from("sportec_results").select("id,athlete_profile_id,sport_id,season_label,participated,rank")
+      .eq("sport_id", activeSport);
+    if (resultQuery.error) { setError(`Could not load Sportec placements: ${resultQuery.error.message}`); setLoading(false); return; }
+    setSportecResults((resultQuery.data ?? []) as SportecResult[]);
     if (!teamIds.length) { setPlayers([]); setLoading(false); return; }
     const playerResult = await supabase.from("players")
-      .select("id,team_id,full_name,jersey_number,position,is_active")
+      .select("id,team_id,athlete_profile_id,full_name,jersey_number,position,is_active")
       .in("team_id", teamIds).order("full_name");
     if (playerResult.error) { setError(`Could not load players: ${playerResult.error.message}`); setLoading(false); return; }
     const playerRows = (playerResult.data ?? []) as Player[];
     setPlayers(playerRows.map((player) => ({
       ...player,
+      full_name: athleteRows.find((athlete) => athlete.id === player.athlete_profile_id)?.full_name ?? player.full_name,
       team: teamRows.find((team) => team.id === player.team_id),
+      athlete: athleteRows.find((athlete) => athlete.id === player.athlete_profile_id),
     })));
     setLoading(false);
   }, [selectedSport]);
@@ -253,16 +268,38 @@ export default function Home() {
 
   async function savePlayer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setSaving(true); setError(""); setNotice("");
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const full_name = String(form.get("full_name") ?? "").trim();
+    const form = new FormData(event.currentTarget);
+    const athleteId = String(form.get("athlete_profile_id") ?? "");
+    let athlete = athletes.find((row) => row.id === athleteId);
+    let createdProfileId = "";
+    if (!athleteId) {
+      const full_name = String(form.get("full_name") ?? "").trim();
+      const gender = String(form.get("gender") ?? "") as AthleteProfile["gender"];
+      const academic_year = Number(form.get("academic_year") ?? 1) as AthleteProfile["academic_year"];
+      const { data, error: profileError } = await supabase.from("athlete_profiles")
+        .insert({ full_name, gender, academic_year }).select("id,full_name,gender,academic_year").single();
+      if (profileError || !data) {
+        setError(`Could not create athlete identity: ${profileError?.message ?? "No profile was returned."}`);
+        setSaving(false);
+        return;
+      }
+      athlete = data as AthleteProfile;
+      createdProfileId = athlete.id;
+    }
+    if (!athlete) { setError("Choose an existing athlete or enter a new athlete."); setSaving(false); return; }
     const { error: saveError } = await supabase.from("players").insert({
-      team_id: String(form.get("team_id") ?? ""), full_name,
+      team_id: String(form.get("team_id") ?? ""), athlete_profile_id: athlete.id, full_name: athlete.full_name,
       jersey_number: String(form.get("jersey_number") ?? "").trim() || null,
       position: String(form.get("position") ?? "").trim() || null,
     });
-    if (saveError) setError(`Could not add player: ${saveError.message}`);
-    else { setNotice(`${full_name} added.`); formElement.reset(); await loadAdminData(user!); }
+    if (saveError) {
+      if (createdProfileId) await supabase.from("athlete_profiles").delete().eq("id", createdProfileId);
+      setError(`Could not add player: ${saveError.message}`);
+    } else {
+      setNotice(`${athlete.full_name} added to ${currentSport?.name ?? "the sport"}.`);
+      setPlayerFormKey((key) => key + 1);
+      await loadAdminData(user!);
+    }
     setSaving(false);
   }
 
@@ -271,14 +308,56 @@ export default function Home() {
     setSaving(true); setError(""); setNotice("");
     const form = new FormData(event.currentTarget);
     const full_name = String(form.get("full_name") ?? "").trim();
-    const { error: updateError } = await supabase.from("players").update({
+    const gender = String(form.get("gender") ?? player.athlete?.gender ?? "male") as AthleteProfile["gender"];
+    const academic_year = Number(form.get("academic_year") ?? player.athlete?.academic_year ?? 1) as AthleteProfile["academic_year"];
+    let updateError: { message: string } | null = null;
+    if (player.athlete_profile_id) {
+      const profileUpdate = await supabase.from("athlete_profiles").update({ full_name, gender, academic_year }).eq("id", player.athlete_profile_id);
+      if (profileUpdate.error) updateError = profileUpdate.error;
+    } else {
+      const profileInsert = await supabase.from("athlete_profiles").insert({ full_name, gender, academic_year }).select("id").single();
+      if (profileInsert.error) updateError = profileInsert.error;
+      else {
+        const linkResult = await supabase.from("players").update({ athlete_profile_id: profileInsert.data.id, full_name }).eq("id", player.id);
+        if (linkResult.error) {
+          updateError = linkResult.error;
+          await supabase.from("athlete_profiles").delete().eq("id", profileInsert.data.id);
+        }
+      }
+    }
+    const { error: playerUpdateError } = updateError ? { error: updateError } : await supabase.from("players").update({
       full_name,
       team_id: String(form.get("team_id") ?? ""),
       jersey_number: String(form.get("jersey_number") ?? "").trim() || null,
       position: String(form.get("position") ?? "").trim() || null,
     }).eq("id", player.id);
-    if (updateError) setError(`Could not update player: ${updateError.message}`);
+    if (playerUpdateError) setError(`Could not update player: ${playerUpdateError.message}`);
     else { setNotice(`${full_name} updated.`); setEditingPlayerId(""); await loadAdminData(user!); }
+    setSaving(false);
+  }
+
+  async function saveSportecResult(event: FormEvent<HTMLFormElement>, player: PlayerRow) {
+    event.preventDefault();
+    if (!player.athlete_profile_id || !selectedSport || !user) {
+      setError("This player needs a shared athlete identity before a Sportec result can be saved.");
+      return;
+    }
+    setSaving(true); setError(""); setNotice("");
+    const form = new FormData(event.currentTarget);
+    const participated = form.get("participated") === "on";
+    const rankValue = String(form.get("rank") ?? "");
+    const seasonLabel = season.trim() || DEFAULT_SEASON;
+    setSeason(seasonLabel);
+    const { error: resultError } = await supabase.from("sportec_results").upsert({
+      athlete_profile_id: player.athlete_profile_id,
+      sport_id: selectedSport,
+      season_label: seasonLabel,
+      participated,
+      rank: participated && rankValue ? Number(rankValue) : null,
+      updated_at: new Date().toISOString(),
+    }, { onConflict: "athlete_profile_id,sport_id,season_label" });
+    if (resultError) setError(`Could not save Sportec result: ${resultError.message}`);
+    else { setNotice(`${player.full_name}’s participation and rank were saved.`); await loadAdminData(user); }
     setSaving(false);
   }
 
@@ -375,7 +454,7 @@ export default function Home() {
   );
 
   return (
-    <div className={`app-shell admin-console-shell ${styles.shell}`}>
+    <div className="app-shell admin-console-shell">
       <header className="topbar"><div className="topbar-inner">
         <a className="brand" href="/"><span className="brand-mark">🏆</span><span>SPORTEC<span className="brand-lime">27</span></span></a>
         <nav className="nav-links"><a href="/">Overview</a><a href="#admin" onClick={() => setActiveTab("teams")}>Teams</a><a href="#admin" onClick={() => setActiveTab("players")}>Players</a><a className="nav-active" href="/admin">Admin</a></nav>
@@ -423,9 +502,20 @@ export default function Home() {
 
             {activeTab === "teams" && <div className="manage-layout"><div className="manage-form"><div className="eyebrow">ROSTER SETUP</div><h3>Add a team</h3><p className="muted">Create a team in {currentSport.name}.</p><TeamForm save={saveTeam} saving={saving} /></div><div className="manage-list"><div className="list-heading"><h3>Teams</h3><span className="count-badge">{teams.length}</span></div>{teams.length === 0 ? <div className="inline-empty">No teams yet. Add the first team to build the roster.</div> : teams.map((team, index) => { const rosterSize = players.filter((player) => player.team_id === team.id).length; return editingTeamId === team.id ? <div className="team-edit-wrap" key={team.id}><TeamEditForm team={team} save={(event) => updateTeam(event, team)} saving={saving} cancel={() => setEditingTeamId("")} /></div> : <div className="list-row" key={team.id}><span className="row-index">{String(index + 1).padStart(2, "0")}</span><span className="team-avatar">{(team.short_name || team.name).slice(0, 2).toUpperCase()}</span><span className="row-main"><strong>{team.name}</strong><small>{team.short_name || "Team"}</small></span><span className="row-meta">{rosterSize} athletes</span><button className="button ghost small-action" onClick={() => setEditingTeamId(team.id)}>Rename</button><button className="delete-button" onClick={() => void deleteTeam(team)} disabled={saving || rosterSize > 0} title={rosterSize > 0 ? "Remove all players before deleting this team" : "Delete team"}>Delete</button></div>; })}</div></div>}
 
-            {activeTab === "players" && <div className="players-content"><div className="player-add panel-inset"><div className="eyebrow">ROSTER SETUP</div><h3 style={{ margin: "8px 0 16px", fontFamily: "Alatsi, sans-serif", fontSize: 22, fontStyle: "normal", fontWeight: 700, lineHeight: 1.25, letterSpacing: 0, textTransform: "none", color: "#0b2f69" }}>Add a player</h3><PlayerForm sportName={currentSport.name} teams={teams} save={savePlayer} saving={saving} /></div>
+            {activeTab === "players" && <div className="players-content"><div className="player-add panel-inset"><div className="eyebrow">ROSTER SETUP</div><h3 style={{ margin: "8px 0 16px", fontFamily: "Alatsi, sans-serif", fontSize: 22, fontStyle: "normal", fontWeight: 700, lineHeight: 1.25, letterSpacing: 0, textTransform: "none", color: "#0b2f69" }}>Add a player</h3><PlayerForm key={playerFormKey} sportName={currentSport.name} teams={teams} athletes={athletes} save={savePlayer} saving={saving} /></div>
+              <section className="result-admin-panel">
+                <div className="stats-toolbar"><div><div className="eyebrow">MR. &amp; MS. SPORTEC</div><h3>Individual participation &amp; rank</h3></div><span className="sort-hint">Season {season}</span></div>
+                {collegeAdmin ? <p className="result-admin-help">Assigned sport admins enter participation and placements for this leaderboard.</p> : <>
+                  <p className="result-admin-help">Mark athletes who played this sport and record a first, second, or third place finish. Their score is added to the college-wide leaderboard.</p>
+                  {players.length === 0 ? <div className="inline-empty">Add athletes to this sport before entering participation and rank.</div> : <div className="table-wrap"><table className="result-admin-table"><thead><tr><th>ATHLETE</th><th>TEAM</th><th>PARTICIPATED</th><th>PLACE</th><th>ACTION</th></tr></thead><tbody>{players.map((player) => {
+                    const result = sportecResults.find((row) => row.athlete_profile_id === player.athlete_profile_id && row.season_label === season.trim());
+                    return <tr key={player.id}><td><strong>{player.full_name}</strong><small className="gender-caption">{player.athlete?.gender === "male" ? "Mr. Sportec division" : player.athlete?.gender === "female" ? "Ms. Sportec division" : "Set player identity"}</small></td><td>{player.team?.name ?? "—"}</td><td colSpan={3}><SportecResultForm key={`${player.id}-${result?.participated ?? false}-${result?.rank ?? ""}`} result={result} save={(event) => saveSportecResult(event, player)} saving={saving} disabled={!player.athlete_profile_id} /></td></tr>;
+                  })}</tbody></table></div>}
+                </>}
+              </section>
+              <PerformanceStatsSection sport={currentSport} players={players} season={season} userId={user!.id} collegeAdmin={collegeAdmin} />
               <div className="stats-toolbar"><div><div className="eyebrow">ROSTER MANAGEMENT</div><h3>Player roster</h3></div><span className="sort-hint">Edit player details or remove a player</span></div>
-              {players.length === 0 ? <div className="inline-empty">Add a team and players to build your roster.</div> : <div className="table-wrap"><table><thead><tr><th>PLAYER</th><th>TEAM</th><th>ACTIONS</th></tr></thead><tbody>{players.map((player) => editingPlayerId === player.id ? <tr key={player.id}><td colSpan={3}><PlayerEditForm player={player} sportName={currentSport.name} teams={teams} save={(event) => updatePlayer(event, player)} saving={saving} cancel={() => setEditingPlayerId("")} /></td></tr> : <tr key={player.id}><td><div className="player-cell"><span className="player-monogram">{player.full_name.split(/\s+/).map((word) => word[0]).slice(0, 2).join("").toUpperCase()}</span><span className="row-main"><strong>{player.full_name}</strong><small>{player.position || "Player"}{player.jersey_number ? ` · #${player.jersey_number}` : ""}</small></span></div></td><td>{player.team?.name ?? "—"}</td><td><div className="row-actions"><button className="button ghost small-action" onClick={() => setEditingPlayerId(player.id)}>Edit</button><button className="delete-button" onClick={() => void deletePlayer(player)} disabled={saving} title="Delete player and their stats">Delete</button></div></td></tr>)}</tbody></table></div>}
+              {players.length === 0 ? <div className="inline-empty">Add a team and players to build the roster.</div> : <div className="table-wrap"><table><thead><tr><th>PLAYER</th><th>TEAM</th><th>ACTIONS</th></tr></thead><tbody>{players.map((player) => editingPlayerId === player.id ? <tr key={player.id}><td colSpan={3}><PlayerEditForm player={player} sportName={currentSport.name} teams={teams} save={(event) => updatePlayer(event, player)} saving={saving} cancel={() => setEditingPlayerId("")} /></td></tr> : <tr key={player.id}><td><div className="player-cell"><span className="player-monogram">{player.full_name.split(/\s+/).map((word) => word[0]).slice(0, 2).join("").toUpperCase()}</span><span className="row-main"><strong>{player.full_name}</strong><small>{player.position || "Player"}{player.jersey_number ? ` · #${player.jersey_number}` : ""}</small></span></div></td><td>{player.team?.name ?? "—"}</td><td><div className="row-actions"><button className="button ghost small-action" onClick={() => setEditingPlayerId(player.id)}>Edit</button><button className="delete-button" onClick={() => void deletePlayer(player)} disabled={saving} title="Delete player and their saved Sportec results">Delete</button></div></td></tr>)}</tbody></table></div>}
             </div>}
           </section>}
         </>}
@@ -481,19 +571,123 @@ function PlayerEditForm({ player, sportName, teams, save, saving, cancel }: { pl
   return <form className="player-edit-form" onSubmit={save}>
     <label>Player name<input name="full_name" defaultValue={player.full_name} required maxLength={100} /></label>
     <label>Team<select name="team_id" defaultValue={player.team_id} required>{teams.map((team) => <option value={team.id} key={team.id}>{team.name}</option>)}</select></label>
+    <label>Gender<select name="gender" defaultValue={player.athlete?.gender ?? "male"} required><option value="male">Male</option><option value="female">Female</option></select></label>
+    <label>Year of study<select name="academic_year" defaultValue={String(player.athlete?.academic_year ?? 1)} required>{YEAR_OPTIONS.map((year) => <option value={year.value} key={year.value}>{year.label}</option>)}</select></label>
     <label>Jersey #<input name="jersey_number" defaultValue={player.jersey_number ?? ""} maxLength={8} /></label>
     <label>Position<select name="position" defaultValue={player.position ?? ""}><option value="">Select position</option>{player.position && !positionOptions.includes(player.position) && <option value={player.position}>{player.position}</option>}{positionOptions.map((position) => <option value={position} key={position}>{position}</option>)}</select></label>
     <div className="edit-actions"><button type="button" className="button ghost" onClick={cancel}>Cancel</button><button className="button primary" disabled={saving}>{saving ? "Saving…" : "Save"}</button></div>
   </form>;
 }
 
-function PlayerForm({ sportName, teams, save, saving }: { sportName: string; teams: Team[]; save: (event: FormEvent<HTMLFormElement>) => void; saving: boolean }) {
+function PlayerForm({ sportName, teams, athletes, save, saving }: { sportName: string; teams: Team[]; athletes: AthleteProfile[]; save: (event: FormEvent<HTMLFormElement>) => void; saving: boolean }) {
   const positionOptions = positionOptionsForSport(sportName);
+  const [athleteId, setAthleteId] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [gender, setGender] = useState<AthleteProfile["gender"]>("male");
+  const [academicYear, setAcademicYear] = useState<AthleteProfile["academic_year"]>(1);
+  function selectAthlete(id: string) {
+    setAthleteId(id);
+    const athlete = athletes.find((row) => row.id === id);
+    setFullName(athlete?.full_name ?? "");
+    setGender(athlete?.gender ?? "male");
+    setAcademicYear(athlete?.academic_year ?? 1);
+  }
   return <form className="player-form" onSubmit={save}>
-    <label>Player name<input name="full_name" placeholder="Full name" required maxLength={100} /></label>
+    <label>Shared athlete<select name="athlete_profile_id" value={athleteId} onChange={(event) => selectAthlete(event.target.value)}><option value="">Add a new athlete</option>{athletes.map((athlete) => <option value={athlete.id} key={athlete.id}>{athlete.full_name} · {athlete.gender}</option>)}</select></label>
+    <label>Player name<input name="full_name" placeholder="Full name" value={fullName} onChange={(event) => setFullName(event.target.value)} disabled={Boolean(athleteId)} required maxLength={100} /></label>
+    <label>Gender<select name="gender" value={gender} onChange={(event) => setGender(event.target.value as AthleteProfile["gender"])} disabled={Boolean(athleteId)} required><option value="male">Male</option><option value="female">Female</option></select></label>
+    <label>Year of study<select name="academic_year" value={academicYear} onChange={(event) => setAcademicYear(Number(event.target.value) as AthleteProfile["academic_year"])} disabled={Boolean(athleteId)} required>{YEAR_OPTIONS.map((year) => <option value={year.value} key={year.value}>{year.label}</option>)}</select></label>
     <label>Team<select name="team_id" defaultValue="" required><option value="" disabled>Select team</option>{teams.map((team) => <option value={team.id} key={team.id}>{team.name}</option>)}</select></label>
     <label>Jersey #<input name="jersey_number" placeholder="00" maxLength={8} /></label>
     <label>Position<select name="position" defaultValue=""><option value="">Select position</option>{positionOptions.map((position) => <option value={position} key={position}>{position}</option>)}</select></label>
     <button className="button primary" disabled={saving || !teams.length}>{saving ? "Adding…" : "＋ Add player"}</button>
   </form>;
+}
+
+const YEAR_OPTIONS: { value: AthleteProfile["academic_year"]; label: string }[] = [
+  { value: 1, label: "1st year" }, { value: 2, label: "2nd year" },
+  { value: 3, label: "3rd year" }, { value: 4, label: "4th year" },
+];
+
+function SportecResultForm({ result, save, saving, disabled }: { result?: SportecResult; save: (event: FormEvent<HTMLFormElement>) => void; saving: boolean; disabled: boolean }) {
+  const [participated, setParticipated] = useState(result?.participated ?? false);
+  return <form className="sportec-result-form" onSubmit={save}>
+    <label className="played-toggle"><input name="participated" type="checkbox" checked={participated} onChange={(event) => setParticipated(event.target.checked)} disabled={disabled} /><span>Played</span></label>
+    <label className="rank-select-label">Finish<select name="rank" defaultValue={result?.rank ? String(result.rank) : ""} disabled={disabled || !participated}>
+      <option value="">No podium place</option><option value="1">1st place</option><option value="2">2nd place</option><option value="3">3rd place</option>
+    </select></label>
+    <button className="button primary small-action" disabled={saving || disabled}>{saving ? "Saving…" : "Save"}</button>
+  </form>;
+}
+
+type PerformanceRecord = { player_id: string; season_label: string; points: number; games_played: number; rating: number | null; metrics: Record<string, number>; updated_at: string };
+
+function PerformanceStatsSection({ sport, players, season, userId, collegeAdmin }: { sport: Sport; players: PlayerRow[]; season: string; userId: string; collegeAdmin: boolean }) {
+  const config = performanceConfig(sport.name);
+  const [records, setRecords] = useState<Record<string, PerformanceRecord>>({});
+  const [loading, setLoading] = useState(false);
+  const [savingPlayerId, setSavingPlayerId] = useState("");
+  const [message, setMessage] = useState("");
+  const playerIds = players.map((player) => player.id).join(",");
+
+  useEffect(() => {
+    let live = true;
+    async function load() {
+      if (!config || collegeAdmin) return;
+      if (!playerIds) { setRecords({}); return; }
+      setLoading(true);
+      const { data, error: loadError } = await supabase.from("player_stats")
+        .select("player_id,season_label,points,games_played,rating,metrics,updated_at")
+        .in("player_id", playerIds.split(",")).eq("season_label", season);
+      if (!live) return;
+      if (loadError) setMessage(`Could not load performance stats: ${loadError.message}`);
+      else setRecords(Object.fromEntries(((data ?? []) as PerformanceRecord[]).map((row) => [row.player_id, row])));
+      setLoading(false);
+    }
+    void load();
+    return () => { live = false; };
+  }, [playerIds, season, collegeAdmin, config]);
+
+  if (!config) return null;
+  if (collegeAdmin) return <section className="performance-admin-panel"><div className="stats-toolbar"><div><div className="eyebrow">SPORT PERFORMANCE</div><h3>{sport.name} player stats</h3></div><span className="sort-hint">Season {season}</span></div><p className="result-admin-help">Assigned sport admins are responsible for entering and updating this sport’s performance stats.</p></section>;
+
+  async function saveStats(event: FormEvent<HTMLFormElement>, player: PlayerRow) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const metrics = Object.fromEntries(config.fields.map((field) => [field.key, Math.max(0, Math.floor(Number(form.get(field.key) ?? 0)))]));
+    const gamesPlayed = Math.max(0, Math.floor(Number(form.get("games_played") ?? 0)));
+    const points = calculatePerformancePoints(sport.name, metrics);
+    const old = records[player.id];
+    setSavingPlayerId(player.id); setMessage("");
+    const { data, error: saveError } = await supabase.from("player_stats").upsert({
+      player_id: player.id, season_label: season.trim() || DEFAULT_SEASON, points, games_played: gamesPlayed,
+      rating: old?.rating ?? null, metrics, updated_by: userId, updated_at: new Date().toISOString(),
+    }, { onConflict: "player_id,season_label" }).select("player_id,season_label,points,games_played,rating,metrics,updated_at").single();
+    if (saveError) setMessage(`Could not save ${player.full_name}’s stats: ${saveError.message}`);
+    else if (data) {
+      const row = data as PerformanceRecord;
+      setRecords((current) => ({ ...current, [player.id]: row }));
+      setMessage(`${player.full_name}’s performance stats saved. Total: ${points} points.`);
+    }
+    setSavingPlayerId("");
+  }
+
+  return <section className="performance-admin-panel">
+    <div className="stats-toolbar"><div><div className="eyebrow">SPORT PERFORMANCE</div><h3>{sport.name} player stats</h3></div><span className="sort-hint">Season {season}</span></div>
+    <div className="performance-rules"><strong>Points &amp; leaderboards</strong><ul>{config.rules.map((rule) => <li key={rule}>{rule}</li>)}</ul></div>
+    {message && <p className="performance-message" role="status" aria-live="polite">{message}</p>}
+    {loading ? <div className="inline-empty">Loading stats for {season}…</div> : players.length === 0 ? <div className="inline-empty">Add players to enter their sport performance stats.</div> : <div className="performance-player-list">{players.map((player) => {
+      const row = records[player.id];
+      const isGoalkeeper = /goal.?keeper|\bgk\b/i.test(player.position ?? "");
+      const fields = sport.name.trim().toLowerCase() === "football"
+        ? config.fields.filter((field) => isGoalkeeper ? ["clean_sheets", "saves", "goals_conceded"].includes(field.key) : field.key !== "saves" && field.key !== "goals_conceded")
+        : config.fields;
+      return <form className="performance-player-card" key={`${player.id}-${row?.updated_at ?? "new"}`} onSubmit={(event) => void saveStats(event, player)}>
+        <div className="performance-player-heading"><div><strong>{player.full_name}</strong><small>{player.team?.name ?? "Team"} · {player.position || sport.name}</small></div><span>{row?.points ?? 0} PTS</span></div>
+        <label className="performance-games-field">Games played<input name="games_played" type="number" min="0" step="1" defaultValue={row?.games_played ?? 0} /></label>
+        <div className="performance-fields">{fields.map((field: SportMetric) => <label key={field.key}>{field.label}<input name={field.key} type="number" min="0" step="1" defaultValue={row?.metrics?.[field.key] ?? 0} /></label>)}</div>
+        <button className="button primary small-action" disabled={savingPlayerId === player.id}>{savingPlayerId === player.id ? "Saving…" : "Save stats"}</button>
+      </form>;
+    })}</div>}
+  </section>;
 }
