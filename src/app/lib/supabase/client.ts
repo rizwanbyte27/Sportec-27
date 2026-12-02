@@ -1,4 +1,4 @@
-import { createClient as createSupabaseClient } from "@supabase/supabase-js";
+import { createBrowserClient } from "@supabase/ssr";
 
 type Table<Row, Insert = Partial<Row>, Update = Partial<Row>> = {
   Row: Row;
@@ -26,8 +26,10 @@ type Database = {
   };
 };
 
-let client: ReturnType<typeof createSupabaseClient<Database>> | undefined;
+let client: ReturnType<typeof createBrowserClient<Database>> | undefined;
 
+// Browser client. It uses @supabase/ssr so the session lives in cookies
+// (shared with the server client and src/proxy.ts) instead of localStorage.
 export function createClient() {
   if (client) return client;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -35,8 +37,6 @@ export function createClient() {
   if (!url || !publishableKey) {
     throw new Error("Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY in .env.local.");
   }
-  client = createSupabaseClient<Database>(url, publishableKey, {
-    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
-  });
+  client = createBrowserClient<Database>(url, publishableKey);
   return client;
 }
