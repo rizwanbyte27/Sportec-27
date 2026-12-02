@@ -105,15 +105,15 @@ export default function Home() {
     if (teamResult.error) { setError(`Could not load teams: ${teamResult.error.message}`); setLoading(false); return; }
     const teamRows = (teamResult.data ?? []) as Team[];
     setTeams(teamRows);
-    const teamIds = teamRows.map((team) => team.id);
     const resultQuery = await supabase.from("sportec_results").select("id,athlete_profile_id,sport_id,season_label,participated,rank")
       .eq("sport_id", activeSport);
     if (resultQuery.error) { setError(`Could not load Sportec placements: ${resultQuery.error.message}`); setLoading(false); return; }
     setSportecResults((resultQuery.data ?? []) as SportecResult[]);
-    if (!teamIds.length) { setPlayers([]); setLoading(false); return; }
+    if (!teamRows.length) { setPlayers([]); setLoading(false); return; }
+    // Filter by sport through the teams join instead of sending every team id in the URL.
     const playerResult = await supabase.from("players")
-      .select("id,team_id,athlete_profile_id,full_name,jersey_number,position,is_active")
-      .in("team_id", teamIds).order("full_name");
+      .select("id,team_id,athlete_profile_id,full_name,jersey_number,position,is_active,teams!inner()")
+      .eq("teams.sport_id", activeSport).order("full_name");
     if (playerResult.error) { setError(`Could not load players: ${playerResult.error.message}`); setLoading(false); return; }
     const playerRows = (playerResult.data ?? []) as Player[];
     setPlayers(playerRows.map((player) => ({
@@ -628,25 +628,30 @@ function PerformanceStatsSection({ sport, players, season, userId, collegeAdmin 
   const [loading, setLoading] = useState(false);
   const [savingPlayerId, setSavingPlayerId] = useState("");
   const [message, setMessage] = useState("");
-  const playerIds = players.map((player) => player.id).join(",");
+  const hasPlayers = players.length > 0;
+  const sportId = sport.id;
+  // Reload when the roster changes (a player is added or removed).
+  const playersKey = players.map((player) => player.id).join(",");
 
   useEffect(() => {
     let live = true;
     async function load() {
       if (!config || collegeAdmin) return;
-      if (!playerIds) { setRecords({}); return; }
+      if (!hasPlayers) { setRecords({}); return; }
       setLoading(true);
+      // Filter by sport through players -> teams instead of sending every player id in the URL.
       const { data, error: loadError } = await supabase.from("player_stats")
-        .select("player_id,season_label,points,games_played,rating,metrics,updated_at")
-        .in("player_id", playerIds.split(",")).eq("season_label", season);
+        .select("player_id,season_label,points,games_played,rating,metrics,updated_at,players!inner(teams!inner())")
+        .eq("players.teams.sport_id", sportId).eq("season_label", season);
       if (!live) return;
       if (loadError) setMessage(`Could not load performance stats: ${loadError.message}`);
-      else setRecords(Object.fromEntries(((data ?? []) as PerformanceRecord[]).map((row) => [row.player_id, row])));
+      else setRecords(Object.fromEntries(((data ?? []) as unknown as PerformanceRecord[])
+        .map(({ player_id, season_label, points, games_played, rating, metrics, updated_at }) => [player_id, { player_id, season_label, points, games_played, rating, metrics, updated_at }])));
       setLoading(false);
     }
     void load();
     return () => { live = false; };
-  }, [playerIds, season, collegeAdmin, config]);
+  }, [sportId, hasPlayers, playersKey, season, collegeAdmin, config]);
 
   if (!config) return null;
   if (collegeAdmin) return <section className="performance-admin-panel"><div className="stats-toolbar"><div><div className="eyebrow">SPORT PERFORMANCE</div><h3>{sport.name} player stats</h3></div><span className="sort-hint">Season {season}</span></div><p className="result-admin-help">Assigned sport admins are responsible for entering and updating this sport’s performance stats.</p></section>;
